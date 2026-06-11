@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 6 ATL Exhibition - Water Saver Laptop Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter & Plus Jakarta Sans Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f0f6fc;
+        }
+        
+        .title-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* App Lab Visual Block Styles to mimic Code.org accurately */
+        .block-ui {
+            background-color: #ffa726;
+            border-left: 6px solid #ef6c00;
+            color: white;
+            font-family: monospace;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .block-var {
+            background-color: #ba68c8;
+            border-left: 6px solid #7b1fa2;
+            color: white;
+            font-family: monospace;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .block-math {
+            background-color: #81c784;
+            border-left: 6px solid #2e7d32;
+            color: white;
+            font-family: monospace;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .block-control {
+            background-color: #64b5f6;
+            border-left: 6px solid #1565c0;
+            color: white;
+            font-family: monospace;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* Block Highlight State */
+        .block-active {
+            outline: 3px solid #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+            transform: scale(1.02);
+            transition: all 0.2s ease-in-out;
+        }
+
+        /* Liquid Wave Motion for the smartphone background */
+        .liquid-container {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .wave {
+            position: absolute;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: rgba(14, 165, 233, 0.25);
+            border-radius: 40%;
+            animation: waveMotion 12s infinite linear;
+            transition: bottom 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .wave-top {
+            background: rgba(14, 165, 233, 0.4);
+            animation: waveMotion 8s infinite linear;
+            z-index: 10;
+        }
+
+        @keyframes waveMotion {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Neumorphic and glowing styles */
+        .glow-success {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+        .glow-warning {
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+        }
+        .glow-danger {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Hide scrollbar for clean dashboard interface */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col antialiased">
+
+    <!-- Nav Bar -->
+    <header class="w-full bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-sky-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-md shadow-sky-200">
+                    💧
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-2xl tracking-tight text-slate-900 title-font flex items-center gap-2">
+                        Water Saver <span class="bg-sky-100 text-sky-800 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">ATL Exhibition</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">Grade 6 Computer Science Demo Station & interactive Simulator</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <span class="text-xs text-slate-400 font-bold uppercase">Synthesizer Sound:</span>
+                <button onclick="toggleAudio()" id="btn-audio" class="px-4 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 font-bold text-xs rounded-full flex items-center gap-2 transition">
+                    <span id="audio-icon">🔊</span> <span id="audio-status">ON</span>
+                </button>
+                <button onclick="resetWholeDemo()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-full transition">
+                    🔄 Reset Station
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container Layout -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT COLUMN: Facts, Logic Code, and Block Visualizer (7 Columns) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Tab Controls -->
+            <div class="bg-white p-1.5 rounded-2xl border border-slate-200 flex gap-2">
+                <button onclick="switchTab('logic')" id="tab-logic" class="flex-1 py-3 text-sm font-bold rounded-xl transition duration-150 bg-sky-600 text-white shadow-sm">
+                    🧱 Code.org Blocks (Live)
+                </button>
+                <button onclick="switchTab('facts')" id="tab-facts" class="flex-1 py-3 text-sm font-bold rounded-xl transition duration-150 text-slate-600 hover:text-slate-900">
+                    📊 Water Saving Facts
+                </button>
+                <button onclick="switchTab('presentation')" id="tab-presentation" class="flex-1 py-3 text-sm font-bold rounded-xl transition duration-150 text-slate-600 hover:text-slate-900">
+                    🎤 Student Presentation Script
+                </button>
+            </div>
+
+            <!-- TAB 1: Code.org Live App Lab Blocks Visualizer -->
+            <div id="content-logic" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col gap-4">
+                <div>
+                    <h3 class="font-black text-xl text-slate-900 title-font flex items-center gap-2">
+                        <span>🧱</span> Code.org App Lab Blocks
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Interact with the phone simulator on the right to see which App Lab block executes!</p>
+                </div>
+
+                <div class="space-y-3 font-mono text-xs max-h-[500px] overflow-y-auto pr-2 no-scrollbar">
+                    
+                    <!-- Code Block 1: Variable Creation -->
+                    <div id="code-var-init" class="block-var p-4 rounded-xl flex flex-col gap-1 transition">
+                        <span class="text-[9px] uppercase tracking-wider opacity-80 font-bold">1. Variables Drawer (Purple)</span>
+                        <div class="flex items-center gap-1 font-semibold">
+                            <span>var</span> <span class="bg-purple-800 px-1.5 py-0.5 rounded text-white font-bold">totalWater</span> = <span class="text-yellow-200 font-bold">0</span>;
+                        </div>
+                        <span class="text-[10px] italic mt-1 text-purple-200 font-sans">Initializes the bucket container with 0 Liters at start.</span>
+                    </div>
+
+                    <!-- Code Block 2: Screen Switching event -->
+                    <div id="code-start-event" class="block-ui p-4 rounded-xl flex flex-col gap-1 transition">
+                        <span class="text-[9px] uppercase tracking-wider opacity-80 font-bold">2. UI Controls Drawer (Orange)</span>
+                        <div class="font-bold flex items-center gap-1 flex-wrap">
+                            <span>onEvent(</span> 
+                            <span class="bg-orange-800 px-1 py-0.2 rounded font-bold">"btnStart"</span>, 
+                            <span class="bg-orange-800 px-1 py-0.2 rounded font-bold">"click"</span>, 
+                            <span>function() {</span>
+                        </div>
+                        <div class="pl-6 flex items-center gap-1 my-1 font-bold">
+                            <span>setScreen(</span><span class="bg-orange-800 px-1 py-0.2 rounded font-bold">"trackerScreen"</span><span>);</span>
+                        </div>
+                        <div class="font-bold">});</div>
+                        <span class="text-[10px] italic mt-1 text-orange-100 font-sans">Listening for "btnStart" to activate the tracking control.</span>
+                    </div>
+
+                    <!-- Code Block 3: Adding Water Activity -->
+                    <div id="code-add-water" class="block-ui p-4 rounded-xl flex flex-col gap-1 transition">
+                        <span class="text-[9px] uppercase tracking-wider opacity-80 font-bold">3. Logging & Accumulation Loop (Shower, Brush, Flush)</span>
+                        <div class="font-bold flex items-center gap-1 flex-wrap">
+                            <span>onEvent(</span> 
+                            <span id="lbl-active-button" class="bg-orange-800 px-1 py-0.2 rounded font-bold">"btnShower"</span>, 
+                            <span class="bg-orange-800 px-1 py-0.2 rounded font-bold">"click"</span>, 
+                            <span>function() {</span>
+                        </div>
+                        
+                        <!-- Mathematical assignment -->
+                        <div class="pl-6 my-2">
+                            <div class="block-math p-2.5 rounded-lg flex items-center gap-1 text-[11px] font-bold">
+                                <span class="text-emerald-100 font-sans font-normal">Math + Variable:</span> 
+                                <span>totalWater</span> = <span>totalWater</span> + <span id="lbl-add-value" class="text-yellow-200 font-black text-xs">15</span>;
+                            </div>
+                        </div>
+
+                        <!-- Screen UI updater -->
+                        <div class="pl-6 font-bold flex flex-wrap gap-1 items-center">
+                            <span>setText(</span>
+                            <span class="bg-orange-800 px-1 py-0.2 rounded">"lblTotal"</span>, 
+                            <span>"Total Water Used: "</span> <span class="text-orange-200 font-bold">+</span> <span>totalWater</span> <span class="text-orange-200 font-bold">+</span> <span>" Liters"</span>
+                            <span>);</span>
+                        </div>
+                        <div class="font-bold mt-1">});</div>
+                    </div>
+
+                    <!-- Code Block 4: If / Else Evaluation logic -->
+                    <div id="code-evaluation" class="block-control p-4 rounded-xl flex flex-col gap-1 transition">
+                        <span class="text-[9px] uppercase tracking-wider opacity-80 font-bold">4. Control Drawer (Blue) - Evaluation & Summary Logic</span>
+                        <div class="font-bold">
+                            <span>onEvent(</span><span class="bg-blue-800 px-1 py-0.2 rounded">"btnSummary"</span>, <span class="bg-blue-800 px-1 py-0.2 rounded">"click"</span>, <span>function() {</span>
+                        </div>
+                        <div class="pl-6 my-1 font-bold">
+                            <span>setScreen(</span><span class="bg-blue-800 px-1 py-0.2 rounded">"summaryScreen"</span><span>);</span>
+                        </div>
+                        
+                        <!-- Nested If conditions -->
+                        <div class="pl-6 space-y-2 border-l-2 border-blue-400 my-2">
+                            <div class="font-bold text-[11px] text-blue-100">
+                                <span class="text-white">if</span> (totalWater &lt;= 35) {
+                                <div class="pl-4 text-xs font-semibold text-white font-sans">
+                                    setText("lblFeedback", "Water Hero! 🏆");
+                                </div>
+                                }
+                            </div>
+                            <div class="font-bold text-[11px] text-blue-100">
+                                <span class="text-white">else if</span> (totalWater &gt; 35 &amp;&amp; totalWater &lt;= 60) {
+                                <div class="pl-4 text-xs font-semibold text-white font-sans">
+                                    setText("lblFeedback", "Good Effort! 👍");
+                                </div>
+                                }
+                            </div>
+                            <div class="font-bold text-[11px] text-blue-100">
+                                <span class="text-white">else</span> {
+                                <div class="pl-4 text-xs font-semibold text-white font-sans">
+                                    setText("lblFeedback", "High Usage! 🚰 Check tips.");
+                                </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="font-bold">});</div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- TAB 2: Water Saving Facts Page -->
+            <div id="content-facts" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hidden flex-col gap-6">
+                <div>
+                    <h3 class="font-black text-xl text-slate-900 title-font flex items-center gap-2">
+                        <span>📊</span> Key Water Conservation Realities
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Research-backed metrics programmed directly inside our Grade 6 simulator variables.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Fact Card 1 -->
+                    <div class="bg-sky-50 border border-sky-100 p-4 rounded-2xl flex gap-3 items-start hover:shadow-md transition">
+                        <span class="text-3xl">🚿</span>
+                        <div>
+                            <h4 class="font-bold text-sm text-sky-900">The Shower Drain</h4>
+                            <p class="text-xs text-sky-700 mt-1 leading-relaxed">Average shower drains <strong>15 Liters</strong> of fresh water per cycle. Our App Lab button adds exactly this amount to test habits.</p>
+                        </div>
+                    </div>
+                    <!-- Fact Card 2 -->
+                    <div class="bg-teal-50 border border-teal-100 p-4 rounded-2xl flex gap-3 items-start hover:shadow-md transition">
+                        <span class="text-3xl">🪥</span>
+                        <div>
+                            <h4 class="font-bold text-sm text-teal-900">Running Taps</h4>
+                            <p class="text-xs text-teal-700 mt-1 leading-relaxed">Leaving the tap on while brushing wastes nearly <strong>6 Liters</strong>. Turning it off is a super easy water-saving hack!</p>
+                        </div>
+                    </div>
+                    <!-- Fact Card 3 -->
+                    <div class="bg-amber-50 border border-amber-100 p-4 rounded-2xl flex gap-3 items-start hover:shadow-md transition">
+                        <span class="text-3xl">🚽</span>
+                        <div>
+                            <h4 class="font-bold text-sm text-amber-900">Toilet Flushes</h4>
+                            <p class="text-xs text-amber-700 mt-1 leading-relaxed">A standard single flush utilizes about <strong>8 Liters</strong> of clean treated drinking water to dispose of waste.</p>
+                        </div>
+                    </div>
+                    <!-- Fact Card 4 -->
+                    <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl flex gap-3 items-start hover:shadow-md transition">
+                        <span class="text-3xl">🚰</span>
+                        <div>
+                            <h4 class="font-bold text-sm text-rose-900">The Drip Tax</h4>
+                            <p class="text-xs text-rose-700 mt-1 leading-relaxed">A leaky faucet dripping once per second wastes thousands of liters per year. Students created a leak fixture mechanic.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl text-center">
+                    <p class="text-xs text-slate-500 italic">"By knowing these figures, we decided that <strong>35 Liters</strong> per day represents a responsible and realistic water budget target!"</p>
+                </div>
+            </div>
+
+            <!-- TAB 3: Student Presentation Script -->
+            <div id="content-presentation" class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hidden flex-col gap-4">
+                <div>
+                    <h3 class="font-black text-xl text-slate-900 title-font flex items-center gap-2">
+                        <span>🎤</span> Exhibition Presenter Guide
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-1">Students can reference these three acts when demonstrating their project to judges and visitors!</p>
+                </div>
+
+                <div class="space-y-4 text-xs">
+                    <div class="border-l-4 border-sky-400 pl-3">
+                        <h4 class="font-bold text-slate-900 uppercase tracking-wide text-[10px]">Act 1: The Pitch (Hook the Viewer)</h4>
+                        <p class="text-slate-600 mt-1 leading-relaxed">"Welcome to our Grade 6 Exhibition! Many of us don't know how much water we use. We coded this tracker in Code.org App Lab to show users their real daily water footprint."</p>
+                    </div>
+                    <div class="border-l-4 border-purple-400 pl-3">
+                        <h4 class="font-bold text-slate-900 uppercase tracking-wide text-[10px]">Act 2: The Action (Show the Logic)</h4>
+                        <p class="text-slate-600 mt-1 leading-relaxed">"Please try it on our phone! As you tap 'Shower' or 'Brush', our yellow <strong>onEvent block</strong> runs, calling our purple <strong>variable totalWater</strong> to increase. On the laptop, you can watch the code.org blocks light up matching your actions!"</p>
+                    </div>
+                    <div class="border-l-4 border-blue-400 pl-3">
+                        <h4 class="font-bold text-slate-900 uppercase tracking-wide text-[10px]">Act 3: The Impact (Evaluate & Conclude)</h4>
+                        <p class="text-slate-600 mt-1 leading-relaxed">"When you hit 'End Day', our blue <strong>If/Else blocks</strong> check the score. If you kept it under 35 liters, you earn the Water Hero trophy! This demonstrates how computers make decisions to help humans build sustainable habits."</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT COLUMN: Smartphone Simulator Frame (5 Columns) -->
+        <section class="lg:col-span-5 flex flex-col items-center justify-center">
+            
+            <!-- Beautiful physical frame mockup of a phone -->
+            <div class="relative w-[340px] h-[670px] bg-slate-900 rounded-[50px] p-4 shadow-2xl border-4 border-slate-800 flex flex-col justify-between overflow-hidden">
+                
+                <!-- Phone Ear Piece and Camera Notch -->
+                <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-32 h-6 bg-slate-900 rounded-b-2xl z-50 flex justify-center items-center">
+                    <div class="w-12 h-1 bg-slate-800 rounded-full mb-1"></div>
+                </div>
+
+                <!-- Live Smartphone Screen Interface -->
+                <div class="w-full h-full bg-white rounded-[38px] overflow-hidden flex flex-col relative z-20">
+                    
+                    <!-- Phone Status Bar -->
+                    <div class="h-8 bg-slate-100 flex justify-between items-center px-6 text-[10px] font-bold text-slate-500 pt-1">
+                        <span>12:00 PM</span>
+                        <div class="flex items-center gap-1.5">
+                            <span>📶</span>
+                            <span>🔋</span>
+                        </div>
+                    </div>
+
+                    <!-- ================= SCREEN 1: HOME ================= -->
+                    <div id="screen-home" class="flex-1 flex flex-col justify-between p-6 text-center bg-gradient-to-b from-sky-50 to-white">
+                        <div class="my-auto space-y-6">
+                            <div class="w-24 h-24 bg-sky-100 text-sky-500 rounded-full mx-auto flex items-center justify-center text-5xl animate-bounce">
+                                💧
+                            </div>
+                            <div class="space-y-2">
+                                <h2 class="text-2xl font-black text-slate-900 leading-tight">Water Saver Mobile</h2>
+                                <p class="text-xs text-slate-500 px-4 leading-relaxed">How much clean drinking water will you consume today? Let's trace it!</p>
+                            </div>
+                        </div>
+
+                        <button onclick="changeScreen('tracker')" class="w-full py-4 bg-sky-600 hover:bg-sky-700 text-white rounded-2xl font-bold text-sm shadow-lg shadow-sky-200 transition duration-150 transform active:scale-98">
+                            Start Tracking Usage
+                        </button>
+                    </div>
+
+                    <!-- ================= SCREEN 2: TRACKER ================= -->
+                    <div id="screen-tracker" class="hidden flex-1 flex flex-col relative bg-slate-50 overflow-hidden">
+                        
+                        <!-- Header bar -->
+                        <div class="p-4 bg-white border-b border-slate-100 flex items-center justify-between z-20 shadow-sm">
+                            <h4 class="font-bold text-sm text-slate-800">Logger Board</h4>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wide bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">Target: 35L</span>
+                        </div>
+
+                        <!-- Main Screen Content Area -->
+                        <div class="flex-1 p-4 flex flex-col justify-between z-20 overflow-y-auto no-scrollbar">
+                            
+                            <!-- Dynamic Liquid Level Indicator Panel -->
+                            <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center justify-center relative overflow-hidden h-[130px] liquid-container">
+                                
+                                <!-- Waves that rise and fall with percent -->
+                                <div id="wave-1" class="wave" style="bottom: 0%;"></div>
+                                <div id="wave-2" class="wave wave-top" style="bottom: 0%;"></div>
+
+                                <!-- Absolute Content Text on top of fluid -->
+                                <div class="z-30 text-center">
+                                    <span class="text-[10px] font-bold text-sky-800 uppercase tracking-wider block">Today's Accumulator</span>
+                                    <span id="lblTotal" class="text-3xl font-black text-slate-900 block my-1">0 Liters</span>
+                                    <span id="lblStatusBar" class="text-[10px] font-semibold text-emerald-600 px-2 py-0.5 rounded-full bg-white/75 inline-block">Water level sustainable</span>
+                                </div>
+                            </div>
+
+                            <!-- User Inputs (Logging actions) -->
+                            <div class="grid grid-cols-2 gap-2.5 my-3">
+                                <button onclick="logWater('btnShower', 15)" onmouseover="highlightBlock('code-add-water', 'btnShower', 15)" class="p-3 bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-xl flex flex-col items-center justify-center transition active:scale-95 group">
+                                    <span class="text-2xl group-hover:scale-110 transition">🚿</span>
+                                    <span class="text-[10px] font-bold uppercase text-slate-500 mt-1">Shower</span>
+                                    <span class="text-[11px] font-black text-slate-800">+15L</span>
+                                </button>
+                                <button onclick="logWater('btnBrush', 6)" onmouseover="highlightBlock('code-add-water', 'btnBrush', 6)" class="p-3 bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-xl flex flex-col items-center justify-center transition active:scale-95 group">
+                                    <span class="text-2xl group-hover:scale-110 transition">🪥</span>
+                                    <span class="text-[10px] font-bold uppercase text-slate-500 mt-1">Brush Taps</span>
+                                    <span class="text-[11px] font-black text-slate-800">+6L</span>
+                                </button>
+                                <button onclick="logWater('btnFlush', 8)" onmouseover="highlightBlock('code-add-water', 'btnFlush', 8)" class="p-3 bg-white hover:bg-sky-50 border border-slate-200 hover:border-sky-300 rounded-xl flex flex-col items-center justify-center transition active:scale-95 group">
+                                    <span class="text-2xl group-hover:scale-110 transition">🚽</span>
+                                    <span class="text-[10px] font-bold uppercase text-slate-500 mt-1">Flush</span>
+                                    <span class="text-[11px] font-black text-slate-800">+8L</span>
+                                </button>
+                                <button onclick="logWater('btnFixLeak', -10)" onmouseover="highlightBlock('code-add-water', 'btnFixLeak', -10)" class="p-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 rounded-xl flex flex-col items-center justify-center transition active:scale-95 group">
+                                    <span class="text-2xl group-hover:scale-110 transition">🔧</span>
+                                    <span class="text-[10px] font-bold uppercase text-emerald-700 mt-1">Fix Leak</span>
+                                    <span class="text-[11px] font-black text-emerald-800">-10L</span>
+                                </button>
+                            </div>
+
+                            <!-- History Box -->
+                            <div class="flex-1 bg-white border border-slate-100 rounded-xl p-3 flex flex-col justify-between">
+                                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Logging History:</span>
+                                <div id="history-list" class="flex-1 overflow-y-auto text-[11px] text-slate-500 space-y-1.5 pr-1 max-h-[120px] no-scrollbar italic flex flex-col justify-center items-center">
+                                    No logged variables. Click above to track!
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Bottom Action Button to compute final IF/ELSE evaluation -->
+                        <div class="p-4 bg-white border-t border-slate-100 z-20">
+                            <button onclick="getDailySummary()" onmouseover="highlightBlock('code-evaluation')" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-bold text-xs uppercase tracking-wider shadow-md transition transform active:scale-95">
+                                End Day & Check Logic
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ================= SCREEN 3: SUMMARY RESULT ================= -->
+                    <div id="screen-summary" class="hidden flex-1 p-6 flex flex-col justify-between text-center bg-gradient-to-b from-slate-50 to-white">
+                        
+                        <div class="my-auto space-y-6">
+                            <!-- Visual Reward Badge -->
+                            <div id="badge-glow" class="w-28 h-28 bg-white mx-auto rounded-full flex items-center justify-center text-6xl shadow-xl transition">
+                                <span id="summary-icon">🏆</span>
+                            </div>
+
+                            <div class="space-y-2">
+                                <h3 id="lblFeedback" class="text-2xl font-black text-slate-900">Water Hero!</h3>
+                                <p id="lblEvaluationDesc" class="text-xs text-slate-500 px-4 leading-relaxed">Excellent work keeping consumption beneath optimal rates!</p>
+                            </div>
+
+                            <!-- Liters Summary Score Panel -->
+                            <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 max-w-[200px] mx-auto">
+                                <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest block">Final Score</span>
+                                <span id="lblSummaryTotal" class="text-4xl font-extrabold text-slate-900">12L</span>
+                                <span class="text-[10px] block text-slate-500 mt-1">Limit target: 35 Liters</span>
+                            </div>
+                        </div>
+
+                        <button onclick="resetWholeDemo()" class="w-full py-4 bg-sky-600 hover:bg-sky-700 text-white rounded-2xl font-bold text-sm shadow-md transition transform active:scale-98">
+                            Restart Simulator Run
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Bottom Physical Phone Home Line Indicator -->
+                <div class="w-32 h-1 bg-slate-800 rounded-full mx-auto mb-1 z-50"></div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Web Audio API Synthesizer (Zero external assets required, keeps system robust!)
+        let audioCtx = null;
+        let isAudioEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (!isAudioEnabled) return;
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'bubble') {
+                // Happy aquatic bubble popping sounds
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.15);
+                gainNode.gain.setValueAtTime(0.15, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            } else if (type === 'hero') {
+                // Glorious success fanfare melody
+                playFanfare();
+            } else if (type === 'warning') {
+                // Warm, soft acoustic warn tone
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.setValueAtTime(110, now + 0.2);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'click') {
+                // Short organic click click
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                gainNode.gain.setValueAtTime(0.1, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            }
+        }
+
+        function playFanfare() {
+            const notes = [261.63, 329.63, 392.00, 523.25]; // Arpeggio C Major
+            const durations = [0.1, 0.1, 0.1, 0.3];
+            let offset = 0;
+
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                const playTime = audioCtx.currentTime + offset;
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, playTime);
+                gain.gain.setValueAtTime(0.15, playTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, playTime + durations[idx]);
+                
+                osc.start(playTime);
+                osc.stop(playTime + durations[idx]);
+                offset += 0.08;
+            });
+        }
+
+        function toggleAudio() {
+            isAudioEnabled = !isAudioEnabled;
+            const statusText = document.getElementById('audio-status');
+            const statusIcon = document.getElementById('audio-icon');
+            const audioBtn = document.getElementById('btn-audio');
+
+            if (isAudioEnabled) {
+                statusText.innerText = "ON";
+                statusIcon.innerText = "🔊";
+                audioBtn.className = "px-4 py-2 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 font-bold text-xs rounded-full flex items-center gap-2 transition";
+                playSound('click');
+            } else {
+                statusText.innerText = "OFF";
+                statusIcon.innerText = "🔇";
+                audioBtn.className = "px-4 py-2 bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 font-bold text-xs rounded-full flex items-center gap-2 transition";
+            }
+        }
+    </script>
+
+    <script>
+        // State management
+        let currentScreen = 'home';
+        let totalWater = 0;
+        const TARGET_LIMIT = 35;
+        let loggedHistory = [];
+
+        // Tab Switching Logic
+        function switchTab(tabName) {
+            playSound('click');
+            // Reset tab highlights
+            const tabs = ['logic', 'facts', 'presentation'];
+            tabs.forEach(t => {
+                const tabEl = document.getElementById(`tab-${t}`);
+                const contentEl = document.getElementById(`content-${t}`);
+                if (t === tabName) {
+                    tabEl.className = "flex-1 py-3 text-sm font-bold rounded-xl transition duration-150 bg-sky-600 text-white shadow-sm";
+                    contentEl.classList.remove('hidden');
+                    contentEl.classList.add('flex');
+                } else {
+                    tabEl.className = "flex-1 py-3 text-sm font-bold rounded-xl transition duration-150 text-slate-600 hover:text-slate-900";
+                    contentEl.classList.add('hidden');
+                    contentEl.classList.remove('flex');
+                }
+            });
+        }
+
+        // Screen state transitions inside the smartphone frame mock
+        function changeScreen(screenName) {
+            playSound('click');
+            const screens = ['home', 'tracker', 'summary'];
+            screens.forEach(s => {
+                const screenEl = document.getElementById(`screen-${s}`);
+                if (s === screenName) {
+                    screenEl.classList.remove('hidden');
+                    if (s === 'tracker') screenEl.classList.add('flex');
+                } else {
+                    screenEl.classList.add('hidden');
+                    screenEl.classList.remove('flex');
+                }
+            });
+            currentScreen = screenName;
+        }
+
+        // Simulating standard user clicks & block-highlight events
+        function logWater(buttonId, amount) {
+            playSound('bubble');
+            
+            // Core code logic state update
+            totalWater = Math.max(0, totalWater + amount); // Restrict to floor 0
+            
+            // Format log entries
+            const iconMap = {
+                'btnShower': '🚿',
+                'btnBrush': '🪥',
+                'btnFlush': '🚽',
+                'btnFixLeak': '🔧'
+            };
+            const labelMap = {
+                'btnShower': 'Shower Use',
+                'btnBrush': 'Tap Brushing',
+                'btnFlush': 'Toilet Flush',
+                'btnFixLeak': 'Fixed Leaks'
+            };
+
+            const timeString = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            loggedHistory.unshift({
+                icon: iconMap[buttonId],
+                label: labelMap[buttonId],
+                val: amount,
+                time: timeString
+            });
+
+            // Trigger structural updates
+            updateSimulatorUI();
+        }
+
+        // Real-time block highlighting mechanism
+        function highlightBlock(blockId, buttonName = null, value = null) {
+            // Remove previous highlight states
+            document.querySelectorAll('.block-active').forEach(el => {
+                el.classList.remove('block-active');
+            });
+
+            // Target block highlight update
+            const targetBlock = document.getElementById(blockId);
+            if (targetBlock) {
+                targetBlock.classList.add('block-active');
+            }
+
+            // Optional Dynamic String Injection matching the clicked visual action
+            if (buttonName && value) {
+                const actBtn = document.getElementById('lbl-active-button');
+                const actVal = document.getElementById('lbl-add-value');
+                if (actBtn) actBtn.innerText = `"${buttonName}"`;
+                if (actVal) actVal.innerText = value > 0 ? value : `(${value})`;
+            }
+        }
+
+        // Refresh UI state & calculate wave height percentage
+        function updateSimulatorUI() {
+            // Update Text Label
+            document.getElementById('lblTotal').innerText = `${totalWater} Liters`;
+
+            // Calculate Liquid Wave Levels (Height restricted between 0% and 100%)
+            const percentOfGoal = Math.min(100, Math.max(0, (totalWater / TARGET_LIMIT) * 100));
+            document.getElementById('wave-1').style.bottom = `${percentOfGoal}%`;
+            document.getElementById('wave-2').style.bottom = `${percentOfGoal}%`;
+
+            // Dynamic Tracker Status update & Coloration
+            const statusBar = document.getElementById('lblStatusBar');
+            if (totalWater <= TARGET_LIMIT) {
+                statusBar.innerText = "Water level sustainable! 🌱";
+                statusBar.className = "text-[10px] font-semibold text-emerald-600 px-2 py-0.5 rounded-full bg-white/75 inline-block";
+            } else if (totalWater <= 60) {
+                statusBar.innerText = "Approaching high threshold! ⚠️";
+                statusBar.className = "text-[10px] font-semibold text-amber-600 px-2 py-0.5 rounded-full bg-white/75 inline-block";
+            } else {
+                statusBar.innerText = "Limit Exceeded! Try fixing leaks. 🚨";
+                statusBar.className = "text-[10px] font-semibold text-rose-600 px-2 py-0.5 rounded-full bg-white/75 inline-block";
+            }
+
+            // Update Log list
+            const historyList = document.getElementById('history-list');
+            if (loggedHistory.length > 0) {
+                historyList.innerHTML = loggedHistory.map(item => `
+                    <div class="flex items-center justify-between bg-slate-100 p-2 rounded-lg border border-slate-200 w-full animate-fade-in font-sans font-medium text-slate-700">
+                        <div class="flex items-center gap-2">
+                            <span>${item.icon}</span>
+                            <span class="text-[10px] uppercase font-bold text-slate-500">${item.label}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-black text-xs ${item.val < 0 ? 'text-emerald-600' : 'text-sky-600'}">${item.val > 0 ? '+' + item.val : item.val}L</span>
+                            <span class="text-[8px] text-slate-400 font-bold">${item.time}</span>
+                        </div>
+                    </div>
+                `).join('');
+                historyList.classList.remove('italic', 'justify-center', 'items-center');
+            } else {
+                historyList.innerHTML = `No logged variables. Click above to track!`;
+                historyList.classList.add('italic', 'justify-center', 'items-center');
+            }
+        }
+
+        // Screen 3: Evaluate Conditional logic output
+        function getDailySummary() {
+            // Trigger target highlights and screen swap
+            changeScreen('summary');
+
+            const scoreLabel = document.getElementById('lblSummaryTotal');
+            const textLabel = document.getElementById('lblFeedback');
+            const descLabel = document.getElementById('lblEvaluationDesc');
+            const summaryIcon = document.getElementById('summary-icon');
+            const badgeGlow = document.getElementById('badge-glow');
+
+            scoreLabel.innerText = `${totalWater}L`;
+
+            // Core Conditional Check matching Code.org logical schema
+            if (totalWater <= 35) {
+                playSound('hero');
+                summaryIcon.innerText = "🏆";
+                textLabel.innerText = "Water Hero!";
+                textLabel.className = "text-2xl font-black text-emerald-600";
+                descLabel.innerText = "Outstanding! You stayed within our sustainable 35-liter environmental budget target!";
+                badgeGlow.className = "w-28 h-28 bg-emerald-50 border-4 border-emerald-300 mx-auto rounded-full flex items-center justify-center text-6xl shadow-xl glow-success";
+            } else if (totalWater > 35 && totalWater <= 60) {
+                playSound('warning');
+                summaryIcon.innerText = "👍";
+                textLabel.innerText = "Good Effort!";
+                textLabel.className = "text-2xl font-black text-amber-600";
+                descLabel.innerText = "Not bad, but you slightly exceeded optimal limits. Try taking shorter showers!";
+                badgeGlow.className = "w-28 h-28 bg-amber-50 border-4 border-amber-300 mx-auto rounded-full flex items-center justify-center text-6xl shadow-xl glow-warning";
+            } else {
+                playSound('warning');
+                summaryIcon.innerText = "⚠️";
+                textLabel.innerText = "High Consumption!";
+                textLabel.className = "text-2xl font-black text-rose-600";
+                descLabel.innerText = "Warning! Excessive usage patterns detected. Try to optimize consumption tomorrow.";
+                badgeGlow.className = "w-28 h-28 bg-rose-50 border-4 border-rose-300 mx-auto rounded-full flex items-center justify-center text-6xl shadow-xl glow-danger";
+            }
+        }
+
+        // Reset system station back to standard home screen settings
+        function resetWholeDemo() {
+            playSound('click');
+            totalWater = 0;
+            loggedHistory = [];
+            
+            // Switch mock phone screens
+            changeScreen('home');
+            updateSimulatorUI();
+
+            // Clear Code Highlights
+            document.querySelectorAll('.block-active').forEach(el => {
+                el.classList.remove('block-active');
+            });
+            highlightBlock('code-var-init');
+        }
+
+        // Run default initialization
+        window.onload = function() {
+            highlightBlock('code-var-init');
+        };
+    </script>
+</body>
+</html>
